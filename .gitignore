@@ -1,0 +1,6 @@
+# Deployment credentials must never be committed.
+*.pem
+*.key
+.env
+.env.*
+!.env.example
