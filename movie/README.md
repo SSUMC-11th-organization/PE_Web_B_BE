@@ -1,5 +1,12 @@
 # 영화 평점 스터디 프로젝트
 
+## 10주차: EC2·RDS 배포
+
+[AWS 배포 순서](deploy/README.md), [핵심 키워드·미션 기록 틀](docs/week10-record.md).
+`local`(기본)은 기존 로컬 MySQL, `test`는 테스트 전용 H2, `prod`는 환경변수 `DB_HOST`·`DB_NAME`·`DB_USER`·`DB_PASSWORD`로 지정한 RDS를 사용합니다. 운영 스키마는 `validate`로만 확인하고 `FRONTEND_ORIGIN`을 명시해야 합니다. JWT 키는 기존처럼 `JWT_SECRET`으로 전달합니다.
+
+`movie/`에서 `.\gradlew.bat clean build` 후 `build/libs/movie-app.jar`를 EC2에 올립니다. `deploy/01-tables.sql`과 `deploy/run-prod.sh`를 같은 원격 디렉터리에 두고 배포 안내를 따릅니다. 실제 AWS 접속과 외부 API 검증은 사용자가 진행하며, 로컬 빌드 성공을 배포 완료로 간주하지 않습니다.
+
 ## 9주차: Swagger 문서와 테스트
 
 Swagger 화면은 `/swagger-ui/index.html`, OpenAPI JSON은 `/v3/api-docs`입니다. 공개 API에는 자물쇠가 없고, 인증 API는 Authorize에 JWT 값만 입력해 실행합니다. 각 API에 설명·성공 응답·실패 상태와 code 예시를 추가했습니다.
