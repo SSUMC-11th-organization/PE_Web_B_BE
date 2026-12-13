@@ -2,10 +2,13 @@ package com.umc.movie.config;
 
 import com.umc.movie.interceptor.AuthInterceptor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.Arrays;
 
 @Configuration
 @RequiredArgsConstructor
@@ -13,11 +16,20 @@ public class WebConfig implements WebMvcConfigurer {
 
     private final AuthInterceptor authInterceptor;
 
+    // 허용할 프론트 주소 목록입니다. application.yml에서 읽고, 운영 주소는 환경변수 FRONTEND_ORIGIN으로 더합니다.
+    // (테스트 설정에는 이 값이 없어서 기본값으로 로컬 주소 두 개를 둡니다)
+    @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}")
+    private String[] allowedOrigins;
+
     // 5주차에서 작성한 CORS 설정입니다. 브라우저 사전 요청을 위해 OPTIONS만 추가했습니다.
     @Override
     public void addCorsMappings(CorsRegistry registry) {
+        String[] origins = Arrays.stream(allowedOrigins)
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty()) // FRONTEND_ORIGIN이 비어 있으면 빈 값은 빼요
+                .toArray(String[]::new);
         registry.addMapping("/**") // 모든 경로에 대해
-                .allowedOrigins("http://localhost:5173", "http://localhost:3000") // 이 출처에서 오는 요청만 허용 (5173: Vite UMCine, 3000: Next.js UMCine)
+                .allowedOrigins(origins) // 이 출처에서 오는 요청만 허용 (5173: Vite UMCine, 3000: Next.js UMCine, 운영 프론트 주소)
                 .allowedMethods("GET", "POST", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*");
     }
