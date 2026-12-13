@@ -35,3 +35,8 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### 비밀 파일 ###
+*.pem
+.env.local
+.env.production
