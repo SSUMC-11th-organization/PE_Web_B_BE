@@ -2,22 +2,39 @@
 package com.umc.movie.config;
 
 import com.umc.movie.interceptor.AuthInterceptor;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.Arrays;
+
 @Configuration
-@RequiredArgsConstructor // final 필드(authInterceptor)를 생성자로 주입받습니다
 public class WebConfig implements WebMvcConfigurer {
 
     private final AuthInterceptor authInterceptor;
 
+    // 허용할 프론트 출처 목록입니다. application.yaml의 cors.allowed-origins에서 읽고,
+    // 운영에서는 FRONTEND_ORIGIN 환경변수로 배포한 프론트 주소를 더해요. (예: https://front.example.com)
+    private final String[] allowedOrigins;
+
+    public WebConfig(
+            AuthInterceptor authInterceptor,
+            @Value("${cors.allowed-origins:http://localhost:5173}") String allowedOrigins
+    ) {
+        this.authInterceptor = authInterceptor;
+        // "a,b," 처럼 환경변수가 비어 있어도 빈 값은 빼고, 앞뒤 공백도 정리합니다.
+        this.allowedOrigins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toArray(String[]::new);
+    }
+
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**") // 모든 경로에 대해
-                .allowedOrigins("http://localhost:5173") // 이 출처에서 오는 요청만 허용
+                .allowedOrigins(allowedOrigins) // 목록에 있는 출처에서 오는 요청만 허용
                 .allowedMethods("GET", "POST", "PATCH", "DELETE")
                 .allowedHeaders("*");
     }

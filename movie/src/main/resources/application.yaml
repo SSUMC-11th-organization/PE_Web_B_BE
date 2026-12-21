@@ -11,6 +11,12 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
-  jwt:
-    secret: ${JWT_SECRET} # 서명에 쓸 비밀키. 코드에 직접 쓰지 않습니다
-    access-expiration: ${JWT_ACCESS_EXPIRATION} # 토큰 유효시간(초)
+# 로컬 프론트(5173)는 계속 허용하고, 배포한 프론트 주소는 FRONTEND_ORIGIN 환경변수로 더해요.
+# 스킴+호스트(+포트)만 적고 경로는 붙이지 않아요. 여러 개면 쉼표로 구분해요.
+cors:
+  allowed-origins: http://localhost:5173,${FRONTEND_ORIGIN:}
+
+# JwtUtil 이 @Value("${jwt.secret}") 으로 읽으므로 spring: 아래가 아니라 최상위에 둡니다.
+jwt:
+  secret: ${JWT_SECRET} # 서명에 쓸 비밀키. 코드에 직접 쓰지 않습니다
+  access-expiration: ${JWT_ACCESS_EXPIRATION} # 토큰 유효시간(초)

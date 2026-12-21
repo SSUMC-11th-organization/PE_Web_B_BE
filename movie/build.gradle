@@ -46,4 +46,6 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// SchemaValidationTest 가 sql/01_schema.sql 을 읽으므로, 스키마가 바뀌면 테스트를 다시 돌립니다.
+	inputs.dir('sql')
 }
